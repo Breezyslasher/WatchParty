@@ -19,10 +19,18 @@ Not in an extension store yet; load it from this folder:
 - **Firefox, for good:** Firefox only installs add-ons Mozilla has signed
   (an unsigned one is "not verified"). The **Sign Firefox extension** workflow
   (`.github/workflows/sign-firefox.yml`, run from the repository's Actions
-  tab) has Mozilla sign it as an *unlisted* add-on — not on
-  addons.mozilla.org's site, installable only from the file — and saves the
-  signed `.xpi` as the run's artifact; open that file in Firefox to install
-  it. It needs an addons.mozilla.org account's API key (Developer Hub →
+  tab) asks which channel:
+  - **unlisted:** Mozilla signs it, not on addons.mozilla.org's site
+    (installable only from the file), and the run saves the signed `.xpi`
+    as its artifact; open that file in Firefox to install it.
+  - **listed:** submitted to addons.mozilla.org as a public version, with
+    the reviewer notes in `amo/metadata.json`. A person at Mozilla reviews
+    it (a day to a couple of weeks); then it's on the site and installed
+    copies update by themselves. The run's artifact is the zip it sent.
+    Make the add-on's *first* listed version on the website instead
+    (Developer Hub → Watch Party → Upload New Version → **On this site**,
+    with that zip): it asks for the listing, whose texts are in
+    `amo/LISTING.md`. It needs an addons.mozilla.org account's API key (Developer Hub →
   **Manage API Keys**) saved as the repository secrets `AMO_JWT_ISSUER` and
   `AMO_JWT_SECRET`. Mozilla signs each version once, so raise `version` in
   `manifest.json` before signing changes. Firefox's install prompt lists what
