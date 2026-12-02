@@ -178,6 +178,25 @@ the rail folds into a bar at the top.
 
 Kodi members can be in the same room: see [Kodi in the same room](#kodi-in-the-same-room-the-bridge).
 
+## Links that open Watch Party (0.17.25)
+
+- **Invites:** `watchparty://join?relay=<address>&room=<code>[&name=…]`
+  fills in Join a room on this device, and you press **Join room**. A link
+  never joins by itself, so a link on someone's page can't put your device in
+  their room. Already in another room, the invite waits in the form for after
+  **Leave room**. The relay serves a page for it, `http(s)://<relay>/join/<code>`:
+  on Android its **Open in Watch Party** button is Chrome's `intent://` link
+  (without the app, it falls back to the relay's browser remote on the room);
+  other browsers get `watchparty://`. **Share invite** on Room sends that page
+  through the Share menu, and Kodi shows it when it starts a party.
+- **Titles:** `watchparty://watch?link=<https link>` opens Browse with the
+  link, as if pasted: **Start for everyone** sends it to the room.
+- **The Share menu:** share a title from a streaming app or a browser to
+  Watch Party (the first link in the shared text): the same as a title link.
+
+`DeepLink.kt` reads them (`DeepLinkTest`); the activity is `singleTask`, so a
+link reaches the running app instead of opening a second one.
+
 ## Kodi in the same room (the bridge)
 
 Kodi, Android and browser members can share a room, and each plays the

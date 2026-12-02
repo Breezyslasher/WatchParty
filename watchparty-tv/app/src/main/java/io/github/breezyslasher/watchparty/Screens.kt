@@ -578,6 +578,14 @@ class BrowseScreen(host: Host) : ContentScreen(host) {
 
     private fun isLink(text: String) = text.startsWith("https://") || text.startsWith("http://")
 
+    /** A link that opened the app (a web page's watchparty://watch, or
+     *  the Share menu): in the search box, shown as if pasted. */
+    fun openLink(link: String) {
+        if (tab != "search") selectTab("search")
+        searchField.setText(link)
+        showLink(link)
+    }
+
     /** A pasted link: its service and app here, and Start for everyone. */
     internal fun showLink(text: String) {
         clearGrid()

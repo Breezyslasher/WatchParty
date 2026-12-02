@@ -109,6 +109,7 @@ class MainActivity : Activity(), Host {
         }
         setContentView(root)
         registerBack()
+        pendingLink = linkOf(intent)
         if (SelfSetup.hasAccess(this)) showShell() else showSetup()
         root.addView(toastView, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.BOTTOM or Gravity.END).apply {
             rightMargin = Ui.px(this@MainActivity, if (phone) 32 else 72)
@@ -126,6 +127,39 @@ class MainActivity : Activity(), Host {
             refreshSetup()
         }
         handler.post(ticker)
+    }
+
+    /** A link that opened the app (DeepLink): acted on once the shell is up. */
+    private var pendingLink: DeepLink.Action? = null
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        pendingLink = linkOf(intent) ?: return
+        if (shell != null) handler.post { openPendingLink() }
+    }
+
+    private fun linkOf(intent: Intent?): DeepLink.Action? = when (intent?.action) {
+        Intent.ACTION_VIEW -> DeepLink.parse(intent.dataString)
+        Intent.ACTION_SEND -> DeepLink.fromSharedText(intent.getStringExtra(Intent.EXTRA_TEXT))
+        else -> null
+    }
+
+    /** An invite fills in Join a room (you press Join); a title shows in
+     *  Browse with Start for everyone. Neither acts by itself. */
+    private fun openPendingLink() {
+        val link = pendingLink ?: return
+        pendingLink = null
+        when (link) {
+            is DeepLink.Action.Join -> {
+                go(Screen.ROOM)
+                rail.invite(link)
+            }
+            is DeepLink.Action.Watch -> {
+                go(Screen.BROWSE)
+                browseScreen?.openLink(link.link)
+            }
+        }
     }
 
     override fun onPause() {
@@ -248,6 +282,7 @@ class MainActivity : Activity(), Host {
         root.addView(s, 0, FrameLayout.LayoutParams(MATCH, MATCH))
         go(Screen.ROOM)
         rail.refresh()
+        if (pendingLink != null) handler.post { openPendingLink() }
     }
 
     /** The left rail (TV) or the top section (phone). */
@@ -286,6 +321,7 @@ class MainActivity : Activity(), Host {
             }
             info.addView(Ui.sectionLabel(c, "In room"))
             info.addView(roomCode, lp().apply { topMargin = Ui.px(c, 14) })
+            info.addView(Ui.nav(c, "Share invite") { shareInvite() }, lp(WRAP, Ui.tap(c, 60)).apply { topMargin = Ui.px(c, 10) })
             info.addView(members, lp(MATCH).apply { topMargin = Ui.px(c, 14) })
 
             val navGroup = if (phone) Ui.row(c) else Ui.column(c)
@@ -345,6 +381,46 @@ class MainActivity : Activity(), Host {
 
         fun select(s: Screen) {
             for ((key, b) in navs) b.setChosen(key == s || (key == Screen.BROWSE && s == Screen.PICKER))
+        }
+
+        /** The room's invite, the relay's /join/<code> page (it opens the app
+         *  on the room, or the browser remote), through the Share menu. */
+        private fun shareInvite() {
+            val code = prefs.getString("room", "") ?: ""
+            val relayAddress = (prefs.getString("relay", "") ?: "").trimEnd('/')
+            if (code.isEmpty() || relayAddress.isEmpty()) return
+            val base = if (relayAddress.startsWith("http://") || relayAddress.startsWith("https://")) relayAddress
+            else "http://$relayAddress"
+            val link = "$base/join/$code"
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_TEXT, "Join my Watch Party: $link")
+            try {
+                startActivity(Intent.createChooser(send, "Share invite"))
+            } catch (e: Exception) {
+                toast(link)   // a TV without a Share menu: the link to type elsewhere
+            }
+        }
+
+        /** An invite link: its relay and room in the form, Join focused. In
+         *  another room already, it waits in the form for after Leave. */
+        fun invite(link: DeepLink.Action.Join) {
+            val code = prefs.getString("room", "") ?: ""
+            if (SyncService.running && code == link.room &&
+                (prefs.getString("relay", "") ?: "").equals(link.relay, ignoreCase = true)) {
+                toast("Already in room ${link.room}")
+                return
+            }
+            (relay.getChildAt(1) as EditText).setText(link.relay)
+            (room.getChildAt(1) as EditText).setText(link.room)
+            if (value(name).isEmpty() && link.name != null) (name.getChildAt(1) as EditText).setText(link.name)
+            if (phone) body.visibility = View.VISIBLE
+            refresh()
+            if (SyncService.running) {
+                toast("Invite to ${link.room}: leave room $code first, then press Join room")
+            } else {
+                toast("Invite to room ${link.room} on ${link.relay}: press Join room")
+                join.requestFocus()
+            }
         }
 
         private fun toggleFold() {

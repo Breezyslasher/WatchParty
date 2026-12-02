@@ -874,3 +874,44 @@ class RoomCreationLimitTest(CapacityTest):
         # an existing room still takes them; others still create rooms
         self.assertEqual(post(self.PORT, '/join', {'room': 'ROOM0', 'name': 'y'}, client='203.0.113.20')[0], 200)
         self.assertEqual(post(self.PORT, '/join', {'room': 'OTHER', 'name': 'z'}, client='203.0.113.21')[0], 200)
+
+
+class InvitePageTest(unittest.TestCase):
+    """/join/<code>: a web link that opens the Android app on the room."""
+
+    def setUp(self):
+        self.server = RelayServer(port=0, room_code='AB12CD')
+        self.port = self.server._httpd.server_address[1]
+        self.server.start()
+        self.addCleanup(self.server.stop)
+
+    def _get(self, path, headers=None):
+        req = urllib.request.Request(f'http://127.0.0.1:{self.port}{path}', headers=headers or {})
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                return resp.status, resp.read().decode()
+        except urllib.error.HTTPError as e:
+            return e.code, ''
+
+    def test_android_gets_chromes_intent_link(self):
+        status, page = self._get('/join/ab12cd', {'User-Agent': 'Mozilla/5.0 (Linux; Android 14) Chrome/131'})
+        self.assertEqual(status, 200)
+        self.assertIn('AB12CD', page)
+        self.assertIn(f'intent://join?relay=127.0.0.1%3A{self.port}&amp;room=AB12CD#Intent;scheme=watchparty;'
+                      'package=io.github.breezyslasher.watchparty;'
+                      f'S.browser_fallback_url=http%3A%2F%2F127.0.0.1%3A{self.port}%2Fremote%3Froom%3DAB12CD;end', page)
+        self.assertIn('href="/remote?room=AB12CD"', page)
+
+    def test_other_browsers_get_the_app_scheme(self):
+        status, page = self._get('/join/AB12CD', {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0) Firefox/131'})
+        self.assertIn(f'href="watchparty://join?relay=127.0.0.1%3A{self.port}&amp;room=AB12CD"', page)
+
+    def test_behind_an_https_proxy(self):
+        status, page = self._get('/join/AB12CD', {'X-Forwarded-Proto': 'https', 'X-Forwarded-Host': 'party.example.com',
+                                                  'User-Agent': 'Firefox'})
+        self.assertIn('watchparty://join?relay=https%3A%2F%2Fparty.example.com&amp;room=AB12CD', page)
+
+    def test_junk_refused(self):
+        for path in ('/join/', '/join/A', '/join/AB<script>', '/join/ab12cd/x'):
+            self.assertEqual(self._get(path)[0], 404, path)
+        self.assertEqual(self._get('/join/AB12CD', {'Host': 'evil"><script>'})[0], 404)

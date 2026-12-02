@@ -12,8 +12,8 @@ android {
         applicationId = "io.github.breezyslasher.watchparty"
         minSdk = 21
         targetSdk = 36
-        versionCode = 85
-        versionName = "0.17.24"
+        versionCode = 86
+        versionName = "0.17.25"
     }
 
     // Release signing (Play's upload key) from the environment, as the

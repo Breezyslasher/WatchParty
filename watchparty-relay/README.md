@@ -110,6 +110,13 @@ whoever started the item and served from there, so it shows even when the
 artwork lives on a media server the viewer cannot reach — and it keeps its
 own shape, square for music covers, tall for posters.
 
+**Invites:** `/join/<code>` is a page with **Open in Watch Party** (it opens
+the Android app on that room, which fills in Join a room for you to press) and
+**Join from this browser** (the remote, `/remote?room=<code>`). Behind an
+https proxy it uses the proxy's address (`X-Forwarded-Proto`,
+`X-Forwarded-Host`). The page only repeats the code in its address; it
+doesn't look the room up.
+
 Room codes are hidden by default since they double as the access token
 (nothing of them shows: not even their first and last characters) — set
 `WATCHPARTY_SHOW_CODES=1` to show them in full on a private deployment.
