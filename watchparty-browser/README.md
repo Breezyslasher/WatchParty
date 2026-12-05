@@ -12,7 +12,11 @@ in Chromium with stand-in pages (`test/e2e.mjs`, below); Firefox only passed
 
 ## Install
 
-Not in an extension store yet; load it from this folder:
+- **Firefox:** [Watch Party on addons.mozilla.org](https://addons.mozilla.org/en-US/firefox/addon/watch-party-syncs/)
+  (public since 0.7.3; it updates by itself).
+
+Not in Chrome's store yet; there, and for development, load it from this
+folder:
 
 - **Chrome / Edge:** open `chrome://extensions`, turn on **Developer mode**,
   **Load unpacked**, and pick the `extension/` folder.

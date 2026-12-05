@@ -9,7 +9,7 @@ sync — pause, play and seek on one TV and the others follow.
 | Folder | What it is |
 |---|---|
 | [`watchparty-tv/`](watchparty-tv) | **Watch Party for Android TV** (also runs on phones) — the app. Joins a room, opens titles in their apps, keeps them in sync. Start here. |
-| [`watchparty-browser/`](watchparty-browser) | **Watch Party for browsers** — a Chrome / Firefox extension that joins the same rooms and syncs Netflix, Disney+ etc. playing in a browser. |
+| [`watchparty-browser/`](watchparty-browser) | **Watch Party for browsers** — a Chrome / Firefox extension ([on addons.mozilla.org](https://addons.mozilla.org/en-US/firefox/addon/watch-party-syncs/)) that joins the same rooms and syncs Netflix, Disney+ etc. playing in a browser. |
 | [`watchparty-relay/`](watchparty-relay) | **The relay** — the small server rooms run on (Python or Docker), with its dashboard and the **remote** page (`/remote`: run a room from any browser, nothing to install). |
 | [`tools/session-probe/`](tools/session-probe) | Test app that showed a TV app can read and control another app's playback (Disney+ on a Sony Android TV 9). Also has adb commands to pause/seek from a computer. |
 | [`tools/probe/`](tools/probe) | `collect.py`: plays through many streaming apps and reports which ones expose what's playing. |
